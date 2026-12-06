@@ -1,4 +1,4 @@
-SKARLATAFIT v20 - INSTALACION (todo en una sola carpeta, SIN subcarpetas)
+SKARLATAFIT v21 - INSTALACION (todo en una sola carpeta, SIN subcarpetas)
 
 Sube estos 9 archivos juntos, al mismo nivel, a tu GitHub Pages (Add file > Upload files, se pueden elegir todos a la vez):
   index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon-64.png, LEEME.txt
@@ -6,3 +6,5 @@ Si ya habias subido la version anterior, borra la carpeta icons/ y screenshots/ 
 
 Luego abre el link en Chrome del celular. Debe aparecer "Instalar app" (o el banner de la app). Si antes se instalo como pagina/acceso directo, desinstalala primero y vuelve a instalar.
 Si no ves los cambios, cierra y abre la app dos veces.
+
+v21: nuevo estilo retro/street (azul y naranja, cada disciplina con su tono) e icono nuevo. Si no cambia el icono, desinstala y vuelve a instalar.

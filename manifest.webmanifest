@@ -13,8 +13,8 @@
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "background_color": "#14263A",
-  "theme_color": "#14263A",
+  "background_color": "#0D1633",
+  "theme_color": "#0D1633",
   "categories": [
     "health",
     "fitness",

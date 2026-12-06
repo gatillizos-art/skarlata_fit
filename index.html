@@ -1,10 +1,10 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#EBEFF3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E1620" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5EEE0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0A1130" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SkarlataFit"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon-64.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{background:var(--bg)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>SkarlataFit</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: app de una columna (máx. 560px) con barra inferior de 5 pestañas; hoja deslizable para registrar y pantalla completa para entrenar. */
 :root{
@@ -3916,6 +3916,103 @@ render = function () { _renderPlg(); try { plgEnhance(); } catch (e) {} };
     ".plg-ch{flex:none;font-size:18px;color:var(--muted);transition:transform .15s}.plg-closed>.plg-h .plg-ch{transform:rotate(-90deg)}" +
     ".plg-body.off{display:none}.plg-h:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}";
   document.head.appendChild(st);
+})();
+// ---------- Estilo retro / street: azul y naranja, bordes marcados, sombra dura, cada disciplina con su tono ----------
+const DTONE = {cal: "#2447F5", yoga: "#1F9E78", pil: "#B84D9C", box: "#E5342B", muay: "#E8A317", libre: "#6B47D6"};
+document.head.insertAdjacentHTML("beforeend", `<style id="estilo-retro">
+:root{
+  --display:"Archivo Black","Arial Black",Impact,system-ui,sans-serif;
+  --body:"Archivo","Segoe UI",system-ui,-apple-system,sans-serif;
+  --bg:#F5EEE0;--surface:#FFFBF1;--surface2:#EFE6D3;--ink:#0D1633;--muted:#4F5B7A;--line:#CFC3A8;--edge:#0D1633;
+  --accent:#FF6A1F;--accent-ink:#0D1633;--accent-soft:#FFDCC7;--blue:#2447F5;--blue-soft:#DCE3FF;
+  --water:#1F78FF;--carb:#E8890C;--fat:#5B6B94;--good:#12805A;--warn:#B25E00;--bad:#C62E2E;
+  --shadow:3px 3px 0 var(--edge);--r:8px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0A1130;--surface:#131C47;--surface2:#1B2759;--ink:#F5EEE0;--muted:#A9B4DA;--line:#2D3C7A;--edge:#F5EEE0;
+  --accent:#FF7A33;--accent-ink:#0A1130;--accent-soft:#4A2A22;--blue:#7C95FF;--blue-soft:#222F6B;
+  --water:#52A2FF;--carb:#FFA73A;--fat:#9AA8D6;--good:#3FD3A0;--warn:#FFB347;--bad:#FF7B72;--shadow:3px 3px 0 #FF7A33;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0A1130;--surface:#131C47;--surface2:#1B2759;--ink:#F5EEE0;--muted:#A9B4DA;--line:#2D3C7A;--edge:#F5EEE0;
+  --accent:#FF7A33;--accent-ink:#0A1130;--accent-soft:#4A2A22;--blue:#7C95FF;--blue-soft:#222F6B;
+  --water:#52A2FF;--carb:#FFA73A;--fat:#9AA8D6;--good:#3FD3A0;--warn:#FFB347;--bad:#FF7B72;--shadow:3px 3px 0 #FF7A33;color-scheme:dark}
+body{background-color:var(--bg);background-image:radial-gradient(rgba(13,22,51,.09) 1px,transparent 1.4px);background-size:14px 14px;font-weight:500}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background-image:radial-gradient(rgba(245,238,224,.07) 1px,transparent 1.4px)}}
+:root[data-theme="dark"] body{background-image:radial-gradient(rgba(245,238,224,.07) 1px,transparent 1.4px)}
+h1,h2,h3,h4,.num,.bigtime,.phase,.mark,.brand b,.cal-d b{font-family:var(--display);font-weight:400;letter-spacing:.01em}
+h1{font-size:34px;text-transform:uppercase;line-height:1.02}
+h2{font-size:24px;text-transform:uppercase}
+h3{font-size:13px;letter-spacing:.1em;color:var(--blue);display:inline-block}
+h4{font-size:17px}
+.mark{background:var(--accent);color:var(--accent-ink);border:2px solid var(--edge);border-radius:6px;transform:rotate(-3deg);padding:1px 8px;box-shadow:2px 2px 0 var(--edge)}
+.brand b{text-transform:uppercase;font-size:20px}
+.card.cta{background:var(--accent);color:var(--accent-ink)}.cta .muted,.cta .small{color:var(--accent-ink);opacity:1}.cta .btn{background:var(--surface);color:var(--ink)}.cta-t{font-family:var(--display);font-weight:400;text-transform:uppercase}
+.card{border:2px solid var(--edge);border-radius:var(--r);box-shadow:var(--shadow);background:var(--surface)}
+.card .card{box-shadow:none;border-width:1.5px}
+.btn{font:400 13px var(--display);text-transform:uppercase;letter-spacing:.05em;border:2px solid var(--edge);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:2px 2px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--edge)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
+.btn.ghost{background:transparent;box-shadow:none}
+.btn.danger{color:var(--bad);border-color:var(--bad);box-shadow:2px 2px 0 var(--bad)}
+.btn.sm{font-size:12px}
+input,select,textarea{border:2px solid var(--edge);border-radius:var(--r);background:var(--surface);font-weight:600}
+label.f{color:var(--ink);font-weight:700}
+.seg button,.chips button{font:400 12px var(--display);text-transform:uppercase;letter-spacing:.04em;border:2px solid var(--edge);border-radius:var(--r);background:var(--surface);box-shadow:2px 2px 0 var(--edge)}
+.seg button[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--edge)}
+:root[data-theme="dark"] .seg button[aria-pressed="true"],:root[data-theme="dark"] .chips button[aria-pressed="true"]{color:#0A1130}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"],:root:not([data-theme="light"]) .chips button[aria-pressed="true"]{color:#0A1130}}
+.chip{background:var(--blue-soft);color:var(--blue);border:2px solid var(--edge);border-radius:6px;font:400 12px var(--display);text-transform:uppercase;letter-spacing:.04em;padding:3px 8px}
+.chip.good{background:transparent;color:var(--good);border-color:var(--good)}
+.tag{border:1.5px solid var(--edge);border-radius:5px;background:var(--surface)}
+.bar{height:14px;border-radius:4px;border:2px solid var(--edge);background:var(--surface2)}
+.bar>i{border-radius:0;background:var(--accent)}
+.item{border-top:1.5px dashed var(--line)}
+nav.tabs{background:var(--surface);border-top:3px solid var(--edge);gap:3px}
+nav.tabs button{font:700 10.5px var(--body);letter-spacing:0;border:2px solid transparent;border-radius:var(--r)}
+nav.tabs button[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--edge);box-shadow:2px 2px 0 var(--edge)}
+nav.tabs svg{stroke-width:2.2}
+.sheet{border-radius:16px 16px 0 0;border-top:3px solid var(--edge);background:var(--bg)}
+.toast{background:var(--ink);color:var(--bg);border-radius:var(--r);border:2px solid var(--accent);font-weight:700}
+.bubble{border:2px solid var(--edge);border-radius:12px}
+.bubble.me{background:var(--blue);color:#fff}
+:root[data-theme="dark"] .bubble.me{color:#0A1130}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bubble.me{color:#0A1130}}
+.cal-d{border:2px solid var(--edge);border-radius:6px;background:var(--surface)}
+.cal-d.plan span{color:var(--blue)}
+.cal-d.today{border-color:var(--edge);box-shadow:2px 2px 0 var(--blue);background:var(--blue-soft)}
+.cal-d.done{background:var(--accent);color:var(--accent-ink)}.cal-d.done span{color:var(--accent-ink)}
+.tog{border:2px solid var(--edge);border-radius:var(--r);background:var(--surface);font-weight:700}
+.tip i{width:5px;border-radius:0;background:var(--accent)}
+.ring circle{stroke-linecap:butt}
+.drop{border-color:var(--water)}
+.phase.work{color:var(--accent)}
+.exa{border:2px solid var(--edge);border-radius:var(--r);background:var(--surface2);box-shadow:2px 2px 0 var(--edge)}
+.exa-s .sh{fill:var(--accent)}
+/* disciplinas: cada una con su tono */
+.discs button{border-color:var(--edge)}
+.discs button[data-v="cal"]{--c:${DTONE.cal}}.discs button[data-v="yoga"]{--c:${DTONE.yoga}}.discs button[data-v="pil"]{--c:${DTONE.pil}}.discs button[data-v="box"]{--c:${DTONE.box}}.discs button[data-v="muay"]{--c:${DTONE.muay}}
+.discs button{border-left:8px solid var(--c,var(--edge))}
+.discs button[aria-pressed="true"]{background:var(--c,var(--blue));color:#fff;border-left-color:var(--edge)}
+.discs button[data-v="muay"][aria-pressed="true"]{color:#0D1633}
+.dcard{border-top:10px solid var(--c);position:relative}
+.dcard h4{text-transform:uppercase}
+.dcard .btn.primary{background:var(--c);color:#fff}
+.dcard.muay .btn.primary{color:#0D1633}
+.dhead{background:var(--c);color:#fff;border-radius:var(--r);border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge);padding:14px}
+.dhead.muay{color:#0D1633}.dhead h2{color:inherit;font-size:26px}.dhead p{color:inherit;opacity:.92}
+.chip.disc{background:var(--c);color:#fff;border-color:var(--edge)}
+.chip.disc.muay{color:#0D1633}
+</style>`);
+// Cabecera y tarjetas de disciplina con su tono
+(function () {
+  const old = discView; if (typeof old !== "function") return;
+  discView = function () {
+    const k = VIEW.disc, c = DTONE[k] || DTONE.cal, cls = k === "muay" ? " muay" : "";
+    let h = old();
+    h = h.replace('<div class="card stack s8"><div class="cta-t" style="color:var(--ink)">' + DISC[k].n + '</div><p class="small muted">', '<div class="dhead stack s8' + cls + '" style="--c:' + c + '"><h2>' + DISC[k].n + '</h2><p class="small">');
+    h = h.replace(/<div class="card stack s8"><div class="row between"><h4>/g, '<div class="card stack s8 dcard' + cls + '" style="--c:' + c + '"><div class="row between"><h4>');
+    return h;
+  };
 })();
 // ---------- Versión instalable: respaldo de datos y modo sin conexión ----------
 STANDALONE = true;
