@@ -981,31 +981,51 @@ function muscles(g, mus) {
   }
   return m;
 }
+// contorno afilado con abultamientos: ws = [[t, semiancho], ...] a lo largo de p→q
+function shp(p, q, ws, cls) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, S = [], R = [];
+  const wAt = t => { for (let i = 1; i < ws.length; i++) if (t <= ws[i][0]) { const a = ws[i - 1], b = ws[i], u = (t - a[0]) / (b[0] - a[0] || 1), e = .5 - .5 * Math.cos(Math.PI * u); return a[1] + (b[1] - a[1]) * e; } return ws[ws.length - 1][1]; };
+  const N = 9;
+  for (let i = 0; i <= N; i++) { const t = i / N, w = wAt(t), c = [p[0] + dx * t, p[1] + dy * t]; S.push(f1(c[0] + nx * w) + " " + f1(c[1] + ny * w)); R.push(f1(c[0] - nx * w) + " " + f1(c[1] - ny * w)); }
+  const w0 = ws[0][1], w1 = ws[ws.length - 1][1];
+  return '<path class="' + cls + '" d="M' + S.join("L") + "A" + w1 + " " + w1 + " 0 0 0 " + R[N] + "L" + R.slice(0, N).reverse().join("L") + "A" + w0 + " " + w0 + " 0 0 0 " + S[0] + 'Z"/>';
+}
+const hl = (p, q, w, off) => { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; return '<line class="hl" x1="' + f1(p[0] + nx * off) + '" y1="' + f1(p[1] + ny * off) + '" x2="' + f1(q[0] + nx * off) + '" y2="' + f1(q[1] + ny * off) + '" stroke-width="' + w + '"/>'; };
+const THIGH = [[0, 5.2], [.25, 5.3], [.7, 4.3], [1, 3.6]], CALF = [[0, 3.6], [.3, 4], [.75, 2.8], [1, 2.2]], UARM = [[0, 3.5], [.45, 3.7], [1, 3]], FARM = [[0, 3], [.3, 3.1], [1, 2.1]], TRUNK = [[0, 4.8], [.3, 4.1], [.7, 5.4], [1, 4.8]];
+function shoe(F, ft, cls) { const T = pv(F, ft, 5.4); return shp(F, T, [[0, 2.7], [.6, 2.5], [1, 1.9]], cls) + '<line class="sole" x1="' + f1(F[0] + Math.cos((ft + 90) * Math.PI / 180) * 2.4) + '" y1="' + f1(F[1] + Math.sin((ft + 90) * Math.PI / 180) * 2.4) + '" x2="' + f1(T[0] + Math.cos((ft + 90) * Math.PI / 180) * 1.8) + '" y2="' + f1(T[1] + Math.sin((ft + 90) * Math.PI / 180) * 1.8) + '"/>'; }
+function handSVG(W, E, cls) { const a = Math.atan2(W[1] - E[1], W[0] - E[0]) * 180 / Math.PI; return shp(W, pv(W, a, 3), [[0, 2.3], [1, 1.9]], cls); }
+function faceSide(H) {
+  const a1 = [H[0] + 5.9 * Math.cos(100 * Math.PI / 180), H[1] + 5.9 * Math.sin(100 * Math.PI / 180)], a2 = [H[0] + 5.9 * Math.cos(335 * Math.PI / 180), H[1] + 5.9 * Math.sin(335 * Math.PI / 180)];
+  return '<path class="hr" d="M' + f1(H[0] - 5) + " " + f1(H[1] + 2) + "C" + f1(H[0] - 12) + " " + f1(H[1] + 4) + " " + f1(H[0] - 10) + " " + f1(H[1] + 11) + " " + f1(H[0] - 7) + " " + f1(H[1] + 12) + "C" + f1(H[0] - 8) + " " + f1(H[1] + 7) + " " + f1(H[0] - 6) + " " + f1(H[1] + 3) + " " + f1(H[0] - 3) + " " + f1(H[1] + 1) + 'Z"/>' +
+    dot(H, 5.6, "sk") + '<path class="hr" d="M' + f1(a1[0]) + " " + f1(a1[1]) + "A5.9 5.9 0 1 1 " + f1(a2[0]) + " " + f1(a2[1]) + 'Z"/>' +
+    '<path class="sk" d="M' + f1(H[0] + 5.3) + " " + f1(H[1] - 0.8) + "L" + f1(H[0] + 7.1) + " " + f1(H[1] + 1.4) + "L" + f1(H[0] + 5.2) + " " + f1(H[1] + 2) + 'Z"/>' + dot([H[0] + 2.6, H[1] - 0.6], 0.55, "ey") + dot([H[0] - 1.2, H[1] + 0.8], 1.1, "sk") + '<path d="M' + f1(H[0] + 2) + " " + f1(H[1] + 3.2) + "Q" + f1(H[0] + 3.5) + " " + f1(H[1] + 3.6) + " " + f1(H[0] + 4.4) + " " + f1(H[1] + 3.1) + '" class="ey2"/>';
+}
 function figSVG(g, mus) {
   let b = "";
   if (g.kind === "s") {
     const {P, N, E, W, K, F, H} = g, ft = g.ft;
+    const gy = Math.max(F[1], g.fF ? g.fF[1] : 0, W[1]);
+    if (gy > 80) b += '<ellipse class="shd2" cx="' + f1((P[0] + F[0]) / 2) + '" cy="' + GY + '" rx="22" ry="2.2"/>';
     if (g.fK) {
-      b += limb(g.fK && P, g.fK, 4.6, 3.4, "skd") + limb(g.fK, g.fF, 3.4, 2.4, "skd") + limb(g.fF, pv(g.fF, ft, 5), 2.3, 2.1, "sod");
-      b += limb(P, lerpv(P, g.fK, .6), 5.2, 4.6, "std2");
-      b += limb(N, g.fE, 3.3, 2.7, "skd") + limb(g.fE, g.fW, 2.7, 2.2, "skd") + dot(g.fW, 2.4, "skd");
-      b += limb(N, lerpv(N, g.fE, .42), 3.9, 3.5, "shd");
+      b += shp(P, g.fK, THIGH, "skd") + shp(g.fK, g.fF, CALF, "skd") + shoe(g.fF, ft, "sod") + shp(P, lerpv(P, g.fK, .6), [[0, 5.5], [1, 5]], "std2d");
+      b += shp(N, g.fE, UARM, "skd") + shp(g.fE, g.fW, FARM, "skd") + handSVG(g.fW, g.fE, "skd") + shp(N, lerpv(N, g.fE, .42), [[0, 4.1], [1, 3.8]], "shd");
     }
-    b += limb(P, K, 4.9, 3.6, "sk") + limb(K, F, 3.6, 2.5, "sk") + limb(F, pv(F, ft, 5), 2.5, 2.2, "so");
-    b += limb(P, lerpv(P, K, .62), 5.5, 4.8, "st2");
-    b += limb(lerpv(N, H, .1), lerpv(N, H, .9), 2.2, 2.2, "sk");
-    b += limb(P, N, 4.2, 5.2, "sh");
-    b += limb(N, E, 3.5, 2.9, "sk") + limb(E, W, 2.9, 2.3, "sk") + dot(W, 2.5, "sk") + limb(N, lerpv(N, E, .45), 4, 3.6, "sh");
+    b += shp(P, K, THIGH, "sk") + hl(lerpv(P, K, .1), lerpv(P, K, .8), .9, -1.3) + shp(K, F, CALF, "sk") + hl(lerpv(K, F, .15), lerpv(K, F, .7), .8, -1) + shoe(F, ft, "so");
+    b += shp(P, lerpv(P, K, .62), [[0, 5.7], [1, 5.1]], "st2");
+    b += shp(lerpv(N, H, .05), lerpv(N, H, .9), [[0, 2.3], [1, 2.1]], "sk");
+    b += shp(P, N, TRUNK, "sh") + hl(lerpv(P, N, .1), lerpv(P, N, .85), 1, -2.2);
+    b += shp(N, E, UARM, "sk") + shp(E, W, FARM, "sk") + handSVG(W, E, "sk") + shp(N, lerpv(N, E, .45), [[0, 4.1], [1, 3.8]], "sh");
     b += muscles(g, mus);
-    b += headSVG(H);
+    b += faceSide(H);
   } else {
     const {P, N, H, Rs, Ls, RE, RW, LE, LW, Rh, Lh, RK, RF, LK, LF} = g;
-    [[Lh, LK, LF], [Rh, RK, RF]].forEach(l => { b += limb(l[0], l[1], 4.6, 3.5, "sk") + limb(l[1], l[2], 3.5, 2.5, "sk") + limb(l[2], [l[2][0] + (l[2] === LF ? -2.5 : 2.5), l[2][1]], 2.5, 2.3, "so"); b += limb(l[0], lerpv(l[0], l[1], .6), 5, 4.5, "st2"); });
-    b += limb(lerpv(N, H, .1), lerpv(N, H, .9), 2.2, 2.2, "sk");
-    b += '<path class="sh" d="M' + f1(Ls[0] - 3) + " " + f1(Ls[1]) + "L" + f1(Rs[0] + 3) + " " + f1(Rs[1]) + "L" + f1(Rh[0] + 2) + " " + f1(Rh[1]) + "L" + f1(Lh[0] - 2) + " " + f1(Lh[1]) + 'Z"/>' + limb(Lh, Rh, 4.2, 4.2, "st2");
-    [[Ls, LE, LW], [Rs, RE, RW]].forEach(l => { b += limb(l[0], l[1], 3.3, 2.8, "sk") + limb(l[1], l[2], 2.8, 2.2, "sk") + dot(l[2], 2.4, "sk") + limb(l[0], lerpv(l[0], l[1], .45), 3.9, 3.5, "sh"); });
+    b += '<ellipse class="shd2" cx="' + f1(P[0]) + '" cy="' + GY + '" rx="24" ry="2.2"/>';
+    [[Lh, LK, LF, -1], [Rh, RK, RF, 1]].forEach(l => { b += shp(l[0], l[1], THIGH, "sk") + shp(l[1], l[2], CALF, "sk") + shp(l[2], [l[2][0] + l[3] * 2.4, l[2][1] + 0.4], [[0, 2.7], [1, 2.4]], "so"); b += shp(l[0], lerpv(l[0], l[1], .6), [[0, 5.4], [1, 4.9]], "st2"); });
+    b += shp(lerpv(N, H, .05), lerpv(N, H, .9), [[0, 2.3], [1, 2.1]], "sk");
+    b += '<path class="sh" d="M' + f1(Ls[0] - 3.2) + " " + f1(Ls[1] + 1) + "Q" + f1(Ls[0] + 2) + " " + f1(Ls[1] - 2.5) + " " + f1(P[0]) + " " + f1(Ls[1] - 2) + "Q" + f1(Rs[0] - 2) + " " + f1(Rs[1] - 2.5) + " " + f1(Rs[0] + 3.2) + " " + f1(Rs[1] + 1) + "L" + f1(Rh[0] + 1.6) + " " + f1(Rh[1] + 0.5) + "L" + f1(Lh[0] - 1.6) + " " + f1(Lh[1] + 0.5) + 'Z"/>' + shp(Lh, Rh, [[0, 4.2], [.5, 4.4], [1, 4.2]], "st2");
+    [[Ls, LE, LW], [Rs, RE, RW]].forEach(l => { b += shp(l[0], l[1], UARM, "sk") + shp(l[1], l[2], FARM, "sk") + handSVG(l[2], l[1], "sk") + shp(l[0], lerpv(l[0], l[1], .45), [[0, 4.1], [1, 3.8]], "sh"); });
     b += muscles(g, mus);
-    b += '<circle class="sk" cx="' + f1(H[0]) + '" cy="' + f1(H[1]) + '" r="5.6"/><path class="hr" d="M' + f1(H[0] - 5.7) + " " + f1(H[1] + 1) + "A5.8 5.8 0 1 1 " + f1(H[0] + 5.7) + " " + f1(H[1] + 1) + "C" + f1(H[0] + 3) + " " + f1(H[1] - 2) + " " + f1(H[0] - 3) + " " + f1(H[1] - 2) + " " + f1(H[0] - 5.7) + " " + f1(H[1] + 1) + 'Z"/>' + dot([H[0] - 1.8, H[1] + 0.5], 0.55, "ey") + dot([H[0] + 1.8, H[1] + 0.5], 0.55, "ey");
+    b += dot(H, 5.6, "sk") + '<path class="hr" d="M' + f1(H[0] - 5.8) + " " + f1(H[1] + 1.5) + "A5.9 5.9 0 1 1 " + f1(H[0] + 5.8) + " " + f1(H[1] + 1.5) + "C" + f1(H[0] + 3.5) + " " + f1(H[1] - 2.2) + " " + f1(H[0] - 3.5) + " " + f1(H[1] - 2.2) + " " + f1(H[0] - 5.8) + " " + f1(H[1] + 1.5) + 'Z"/>' + dot([H[0] - 1.9, H[1] + 0.6], 0.55, "ey") + dot([H[0] + 1.9, H[1] + 0.6], 0.55, "ey") + '<path d="M' + f1(H[0] - 1.4) + " " + f1(H[1] + 3.2) + "Q" + f1(H[0]) + " " + f1(H[1] + 4) + " " + f1(H[0] + 1.4) + " " + f1(H[1] + 3.2) + '" class="ey2"/>';
   }
   return b;
 }
@@ -1035,13 +1055,19 @@ function frameAt(gs, ph) {
   return interp(gs[seg], gs[(seg + 1) % n], u);
 }
 function figureInner(gs, mus, ph, arrow) { const g = frameAt(gs, ph); return g.props + figSVG(g, mus) + (arrow || ""); }
+function vbOf(gs) {
+  let x0 = 999, x1 = -999, y0 = 999, y1 = -999;
+  gs.forEach(g => Object.keys(g).forEach(k => { const v = g[k]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === "number") { x0 = Math.min(x0, v[0]); x1 = Math.max(x1, v[0]); y0 = Math.min(y0, v[1]); y1 = Math.max(y1, v[1]); } }));
+  y1 = Math.max(y1 + 4, GY + 3); const w = Math.max(64, x1 - x0 + 22, (y1 - y0 + 14) * 120 / 110), h = w * 110 / 120, cx = (x0 + x1) / 2, bot = y1 + 4;
+  return f1(cx - w / 2) + " " + f1(bot - h) + " " + f1(w) + " " + f1(h);
+}
 function exaMarkup(id, view) {
-  const gs = framesOf(id, view), mus = musOf(id), key = id + "|" + view;
+  const gs = framesOf(id, view), mus = musOf(id), key = id + "|" + view, vb = vbOf(gs);
   ANIM[key] = {gs, mus, arrow: gs.length > 1 ? arrowSVG(gs[0], gs[1]) : ""};
   if (RM && gs.length > 1) {
-    return '<div class="exstat">' + gs.map((g, i) => '<figure><svg viewBox="0 0 120 110" class="exa-s" role="img" aria-label="Dibujo del ejercicio">' + figureInner([g], mus, 0, i === 0 ? ANIM[key].arrow : "") + "</svg><figcaption>" + (i === 0 ? "Inicio" : "Final") + "</figcaption></figure>").join("") + "</div>";
+    return '<div class="exstat">' + gs.map((g, i) => '<figure><svg viewBox="' + vb + '" class="exa-s" role="img" aria-label="Dibujo del ejercicio">' + figureInner([g], mus, 0, i === 0 ? ANIM[key].arrow : "") + "</svg><figcaption>" + (i === 0 ? "Inicio" : "Final") + "</figcaption></figure>").join("") + "</div>";
   }
-  return '<div class="exa" data-k="' + key + '" data-act="exa" data-enter="exa" role="button" tabindex="0" aria-label="Dibujo animado del ejercicio. Toca para pausar o seguir"><svg viewBox="0 0 120 110" class="exa-s" role="img" aria-label="Dibujo del ejercicio"><g class="fig">' + figureInner(gs, mus, 0, ANIM[key].arrow) + "</g></svg>" + (gs.length > 1 ? '<span class="exa-h">Toca para pausar</span>' : "") + "</div>";
+  return '<div class="exa" data-k="' + key + '" data-act="exa" data-enter="exa" role="button" tabindex="0" aria-label="Dibujo animado del ejercicio. Toca para pausar o seguir"><svg viewBox="' + vb + '" class="exa-s" role="img" aria-label="Dibujo del ejercicio"><g class="fig">' + figureInner(gs, mus, 0, ANIM[key].arrow) + "</g></svg>" + (gs.length > 1 ? '<span class="exa-h">Toca para pausar</span>' : "") + "</div>";
 }
 let EXVIEW = {};
 drawExHTML = function (id) {
@@ -1072,7 +1098,7 @@ function startAnim() {
   }, 50);
 }
 document.head.insertAdjacentHTML("beforeend", '<style>.exa{position:relative;background:var(--surface2);border-radius:12px;cursor:pointer;border:1px solid var(--line)}.exa-s{width:100%;max-height:230px;display:block}.exa-h{position:absolute;right:8px;bottom:5px;font-size:10px;color:var(--muted)}' +
-  '.exa-s .sk,.exa-s circle.sk{fill:#e3ad88}.exa-s .skd{fill:#c18864}.exa-s .sh{fill:var(--accent)}.exa-s .shd{fill:var(--accent);filter:brightness(.72)}.exa-s .st2{fill:#2b3548}.exa-s .so{fill:#f4f6fa}.exa-s .sod{fill:#aeb6c4}.exa-s .hr{fill:#3a2a22}.exa-s .ey{fill:#2a1d18}' +
+  '.exa-s .sk,.exa-s circle.sk{fill:#e3ad88}.exa-s .skd{fill:#c18864}.exa-s .sh{fill:var(--accent)}.exa-s .shd{fill:var(--accent);filter:brightness(.72)}.exa-s .st2{fill:#2b3548}.exa-s .so{fill:#f4f6fa}.exa-s .sod{fill:#aeb6c4}.exa-s .hr{fill:#3a2a22}.exa-s .std2d{fill:#1f2735}.exa-s .hl{stroke:#fff;opacity:.28;stroke-linecap:round}.exa-s .sole{stroke:#9aa3b2;stroke-width:.7}.exa-s .shd2{fill:#000;opacity:.12;stroke:none}.exa-s .ey2{fill:none;stroke:#8a4a3a;stroke-width:.5}.exa-s line.hl,.exa-s line.sole{stroke-linecap:round}.exa-s .ey{fill:#2a1d18}' +
   '.exa-s path,.exa-s circle,.exa-s rect{stroke:rgba(20,25,35,.28);stroke-width:.4}.exa-s .mu{fill:#ff3b30;opacity:.62;stroke:none}.exa-s line.gr{stroke:var(--line);stroke-width:2}.exa-s line.pr{stroke:var(--muted);stroke-width:2.4}.exa-s rect.bx{fill:var(--surface);stroke:var(--muted)}' +
   '.exa-s .arw line{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 2}.exa-s .arw path{fill:var(--accent);stroke:none}.exstat{display:flex;gap:6px}.exstat figure{margin:0;flex:1;text-align:center}.exstat figcaption{font-size:11px;color:var(--muted)}' +
   '.exwrap{display:flex;flex-direction:column;gap:6px}.exvw{justify-content:center}.exvw button{min-height:34px;padding:4px 12px;font-size:13px}.exvw button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}.exmus{margin:0}.mdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;opacity:.7;vertical-align:middle}</style>');
