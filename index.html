@@ -853,6 +853,229 @@ document.addEventListener("keydown", e => {
 });
 ACT.tab = b => { VIEW.tab = b.dataset.tab; render(); };
 ACT.close = () => closeSheet();
+// ---------- Dibujos con volumen: figura atlética, movimiento suave, vista lateral y frontal, músculo resaltado y flechas ----------
+const RM = (() => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
+const MUSL = {pecho: "Pecho", espalda: "Espalda", core: "Abdomen", hombros: "Hombros", brazos: "Brazos", muslos: "Muslos", gluteos: "Glúteos", pantorrillas: "Pantorrillas"};
+const MRULES = [
+  [/pike|handstand|press a handstand|hspu|presshs|angeles de nieve/, ["hombros", "brazos", "core"]],
+  [/flexion|fondo|pseudo|planche|aplauso|arquero|diamante|kneepush|shouldertap|toques de hombro|banco/, ["pecho", "hombros", "brazos", "core"]],
+  [/dominad|muscle|remo|colgad|front lever|bandera|retraccion|escapular|pullup|hang|scap|superman|perro-pajaro|birddog/, ["espalda", "brazos", "core"]],
+  [/puente|gluteo|bridge/, ["gluteos", "muslos", "core"]],
+  [/zancad|bulgara|camaron|pistol|sentadilla|wall|isometrica|jumpsq|squat|lunge|silla|guerrero|y_war|y_chair|y_lowlunge|y_warr3|y_tree|arbol/, ["muslos", "gluteos", "pantorrillas"]],
+  [/talones|calf/, ["pantorrillas"]],
+  [/nordico|nordic|isquio|hamstring/, ["muslos", "gluteos"]],
+  [/burpee|jumping|jack|rodillas altas|mountain|climber/, ["muslos", "core", "hombros", "pantorrillas"]],
+  [/plancha|hollow|bicho|deadbug|abdominal|l-sit|lsit|v-sit|vsit|dragon|elevacion de piernas|legraise|rodillas|bicicleta|hundred|el cien|roll|tijeras|scissors|estiramiento de una pierna|y_boat|barca/, ["core"]],
+  [/jab|cross|gancho|hook|uppercut|directo|combinacion|sombra|codo|saco/, ["hombros", "brazos", "core"]],
+  [/teep|patada|kick|rodillazo|knee/, ["muslos", "gluteos", "core"]],
+  [/cobra|y_cobra|nataci|swim/, ["espalda", "gluteos"]],
+  [/perro boca abajo|y_dog/, ["hombros", "espalda", "muslos"]],
+  [/saludo al sol|y_sun/, ["hombros", "muslos", "core"]],
+  [/montana|y_mountain/, ["core", "muslos"]],
+  [/gato-vaca|catcow|rotacion de columna|m_thoracic/, ["espalda", "core"]],
+  [/m_hipflexor|flexor de cadera|figura 4|m_figure4/, ["gluteos", "muslos"]],
+  [/m_chest|apertura de pecho/, ["pecho", "hombros"]],
+  [/m_neck|cuello/, ["hombros"]],
+  [/m_ankle|tobillo/, ["pantorrillas"]]
+];
+const nrm2 = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function musOf(id) { const e = EX[id]; if (!e) return []; const key = id + " " + nrm2(e.n); const r = MRULES.find(x => x[0].test(key)); return r ? r[1] : []; }
+// Vista frontal: ángulos de los miembros derechos; los izquierdos son el espejo salvo que se indiquen (la, ll)
+const FRONT = {
+  jjack: [{a: [80, 85], l: [86, 88]}, {a: [-62, -68], l: [62, 75]}],
+  shoulder: [{a: [0, 0]}, {a: [-40, -40]}],
+  squat: [{a: [60, -115], l: [88, 90]}, {a: [60, -115], l: [52, 100]}],
+  deepsq: [{a: [60, -115], l: [88, 90]}, {a: [60, -115], l: [42, 105]}],
+  jumpsq: [{a: [60, -115], l: [88, 90]}, {a: [60, -115], l: [52, 100]}],
+  y_chair: [{a: [-85, -85], l: [88, 90]}, {a: [-75, -75], l: [60, 95]}],
+  y_mountain: [{a: [84, 88], l: [88, 90]}, {a: [-70, -85], l: [88, 90]}],
+  y_war2: [{a: [0, 0], l: [34, 100], ll: [160, 160]}],
+  y_tree: [{a: [-72, -100], la: [-108, -80], l: [90, 90], ll: [152, -20]}],
+  b_stance: [{a: [75, -115], l: [74, 96]}],
+  m_neck: [{a: [88, 90], la: [-50, -172], l: [88, 90], hd: -72}, {a: [88, 90], la: [-50, -172], l: [88, 90], hd: -72}],
+  hang: [{a: [-70, -95], l: [88, 90], bar: 12}],
+  pullup: [{a: [-70, -95], l: [88, 90], bar: 12}, {a: [62, -82], l: [88, 90], bar: 12}],
+  scap: [{a: [-70, -95], l: [88, 90], bar: 12}, {a: [-70, -95], l: [88, 90], bar: 12, up: 4}]
+};
+const dirv = a => [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)];
+const pv = (p, a, l) => { const d = dirv(a); return [p[0] + d[0] * l, p[1] + d[1] * l]; };
+const lerpv = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+const f1 = n => (+n).toFixed(1);
+// ---- geometría lateral (misma lógica de la figura de palitos) ----
+function geomSide(s) {
+  const o = buildPose(s), ks = ["P", "N", "E", "W", "K", "F", "H", "fK", "fF", "fE", "fW"], pts = ks.filter(k => o[k]).map(k => o[k]);
+  const minX = Math.min(...pts.map(p => p[0])) - 5, maxX = Math.max(...pts.map(p => p[0])) + 5;
+  let dx = 60 - (minX + maxX) / 2, dy;
+  if (s.bar !== undefined) dy = s.bar - o.W[1];
+  else dy = GY - Math.max(o.W[1], o.F[1], o.K[1], o.P[1], o.N[1], o.H[1] + (s.hl ? 6 : 0), o.fF ? o.fF[1] : -99, o.fW ? o.fW[1] : -99);
+  dy -= s.up || 0;
+  const g = {kind: "s", ft: s.ft === undefined ? 0 : s.ft};
+  ks.forEach(k => { if (o[k]) g[k] = [o[k][0] + dx, o[k][1] + dy]; });
+  if (!s.nofar) {
+    if (!g.fK) { g.fK = [g.K[0] - 2, g.K[1]]; g.fF = [g.F[0] - 2, g.F[1]]; }
+    if (!g.fE) { g.fE = [g.E[0] - 2, g.E[1]]; g.fW = [g.W[0] - 2, g.W[1]]; }
+  } else { delete g.fK; delete g.fF; delete g.fE; delete g.fW; }
+  const w = g.W, f = g.F, pr = [];
+  if (!s.bar && !s.nofloor) pr.push('<line x1="6" y1="' + GY + '" x2="114" y2="' + GY + '" class="gr"/>');
+  if (s.bar !== undefined) pr.push('<line x1="' + f1(w[0] - 16) + '" y1="' + f1(w[1]) + '" x2="' + f1(w[0] + 16) + '" y2="' + f1(w[1]) + '" class="pr"/>');
+  if (s.box === "hands") { const h = GY - w[1]; if (h > 1) pr.push('<rect x="' + f1(w[0] - 11) + '" y="' + f1(w[1]) + '" width="22" height="' + f1(h) + '" class="bx"/>'); }
+  if (s.box === "feet") { const h = GY - f[1]; if (h > 1) pr.push('<rect x="' + f1(f[0] - 11) + '" y="' + f1(f[1]) + '" width="22" height="' + f1(h) + '" class="bx"/>'); }
+  if (s.hbar) pr.push('<line x1="' + f1(w[0] - 16) + '" y1="' + f1(w[1]) + '" x2="' + f1(w[0] + 16) + '" y2="' + f1(w[1]) + '" class="pr"/>');
+  if (s.bars) pr.push('<line x1="' + f1(w[0] - 10) + '" y1="' + f1(w[1]) + '" x2="' + f1(w[0] + 10) + '" y2="' + f1(w[1]) + '" class="pr"/><line x1="' + f1(w[0] + 10) + '" y1="' + f1(w[1]) + '" x2="' + f1(w[0] + 10) + '" y2="' + GY + '" class="pr"/>');
+  if (s.pole) pr.push('<line x1="' + f1(w[0]) + '" y1="6" x2="' + f1(w[0]) + '" y2="' + GY + '" class="pr"/>');
+  if (s.wall) { const x = s.wall === "L" ? minX + dx + 1 : maxX + dx - 1; pr.push('<line x1="' + f1(x) + '" y1="6" x2="' + f1(x) + '" y2="' + GY + '" class="pr"/>'); }
+  g.props = pr.join("");
+  return g;
+}
+// ---- geometría frontal ----
+function geomFront(s) {
+  const P = [0, 0], N = [0, -24], hdA = s.hd === undefined ? -90 : s.hd, H = pv(N, hdA, 9);
+  const mir = a => 180 - a, a = s.a || [88, 90], la = s.la || [mir(a[0]), mir(a[1])], l = s.l || [88, 90], ll = s.ll || [mir(l[0]), mir(l[1])];
+  const Rs = [7, -24], Ls = [-7, -24], RE = pv(Rs, a[0], 11), RW = pv(RE, a[1], 11), LE = pv(Ls, la[0], 11), LW = pv(LE, la[1], 11);
+  const Rh = [3.8, 0], Lh = [-3.8, 0], RK = pv(Rh, l[0], 14), RF = pv(RK, l[1], 14), LK = pv(Lh, ll[0], 14), LF = pv(LK, ll[1], 14);
+  const o = {P, N, H, Rs, Ls, RE, RW, LE, LW, Rh, Lh, RK, RF, LK, LF};
+  let dy = s.bar !== undefined ? s.bar - Math.min(RW[1], LW[1]) : GY - Math.max(RF[1], LF[1], 0);
+  dy -= s.up || 0;
+  const g = {kind: "f"};
+  Object.keys(o).forEach(k => { g[k] = [o[k][0] + 60, o[k][1] + dy]; });
+  g.props = s.bar !== undefined ? '<line x1="22" y1="' + s.bar + '" x2="98" y2="' + s.bar + '" class="pr"/>' : '<line x1="6" y1="' + GY + '" x2="114" y2="' + GY + '" class="gr"/>';
+  return g;
+}
+// ---- dibujo ----
+function limb(p, q, w1, w2, cls) {
+  const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  const pt = (c, w, sg) => f1(c[0] + nx * w * sg) + " " + f1(c[1] + ny * w * sg);
+  return '<path class="' + cls + '" d="M' + pt(p, w1, 1) + "L" + pt(q, w2, 1) + "L" + pt(q, w2, -1) + "L" + pt(p, w1, -1) + 'Z"/><circle class="' + cls + '" cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + w1 + '"/><circle class="' + cls + '" cx="' + f1(q[0]) + '" cy="' + f1(q[1]) + '" r="' + w2 + '"/>';
+}
+const dot = (p, r, cls) => '<circle class="' + cls + '" cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="' + r + '"/>';
+function headSVG(H) {
+  const a1 = [H[0] + 5.9 * Math.cos(100 * Math.PI / 180), H[1] + 5.9 * Math.sin(100 * Math.PI / 180)], a2 = [H[0] + 5.9 * Math.cos(335 * Math.PI / 180), H[1] + 5.9 * Math.sin(335 * Math.PI / 180)];
+  return dot(H, 5.6, "sk") + '<path class="hr" d="M' + f1(a1[0]) + " " + f1(a1[1]) + "A5.9 5.9 0 1 1 " + f1(a2[0]) + " " + f1(a2[1]) + 'Z"/>' + dot([H[0] + 2.6, H[1] - 0.2], 0.55, "ey");
+}
+function muscles(g, mus) {
+  let m = "";
+  if (g.kind === "s") {
+    const {P, N, E, W, K, F} = g;
+    mus.forEach(k => {
+      if (k === "pecho") m += limb(lerpv(P, N, .52), lerpv(P, N, .93), 3.7, 4.3, "mu");
+      else if (k === "core") m += limb(lerpv(P, N, .04), lerpv(P, N, .5), 3.7, 3.6, "mu");
+      else if (k === "espalda") m += limb(lerpv(P, N, .12), lerpv(P, N, .96), 3.2, 3.9, "mu");
+      else if (k === "hombros") m += dot(N, 4.4, "mu");
+      else if (k === "brazos") m += limb(N, E, 3, 2.5, "mu") + limb(E, W, 2.5, 2, "mu");
+      else if (k === "muslos") m += limb(P, K, 4.5, 3.3, "mu");
+      else if (k === "gluteos") m += dot(P, 5, "mu");
+      else if (k === "pantorrillas") m += limb(K, F, 3.2, 2.2, "mu");
+    });
+  } else {
+    const {P, N, Rs, Ls, RE, RW, LE, LW, Rh, Lh, RK, RF, LK, LF} = g;
+    mus.forEach(k => {
+      if (k === "pecho") m += limb(lerpv(P, N, .6), lerpv(P, N, .92), 8, 9, "mu");
+      else if (k === "core") m += limb(lerpv(P, N, .06), lerpv(P, N, .55), 5.2, 5.6, "mu");
+      else if (k === "espalda") m += limb(lerpv(P, N, .1), lerpv(P, N, .95), 6, 8.5, "mu");
+      else if (k === "hombros") m += dot(Rs, 4.4, "mu") + dot(Ls, 4.4, "mu");
+      else if (k === "brazos") m += limb(Rs, RE, 3, 2.5, "mu") + limb(RE, RW, 2.5, 2, "mu") + limb(Ls, LE, 3, 2.5, "mu") + limb(LE, LW, 2.5, 2, "mu");
+      else if (k === "muslos") m += limb(Rh, RK, 4.5, 3.3, "mu") + limb(Lh, LK, 4.5, 3.3, "mu");
+      else if (k === "gluteos") m += limb(Lh, Rh, 4.5, 4.5, "mu");
+      else if (k === "pantorrillas") m += limb(RK, RF, 3.2, 2.2, "mu") + limb(LK, LF, 3.2, 2.2, "mu");
+    });
+  }
+  return m;
+}
+function figSVG(g, mus) {
+  let b = "";
+  if (g.kind === "s") {
+    const {P, N, E, W, K, F, H} = g, ft = g.ft;
+    if (g.fK) {
+      b += limb(g.fK && P, g.fK, 4.6, 3.4, "skd") + limb(g.fK, g.fF, 3.4, 2.4, "skd") + limb(g.fF, pv(g.fF, ft, 5), 2.3, 2.1, "sod");
+      b += limb(P, lerpv(P, g.fK, .6), 5.2, 4.6, "std2");
+      b += limb(N, g.fE, 3.3, 2.7, "skd") + limb(g.fE, g.fW, 2.7, 2.2, "skd") + dot(g.fW, 2.4, "skd");
+      b += limb(N, lerpv(N, g.fE, .42), 3.9, 3.5, "shd");
+    }
+    b += limb(P, K, 4.9, 3.6, "sk") + limb(K, F, 3.6, 2.5, "sk") + limb(F, pv(F, ft, 5), 2.5, 2.2, "so");
+    b += limb(P, lerpv(P, K, .62), 5.5, 4.8, "st2");
+    b += limb(lerpv(N, H, .1), lerpv(N, H, .9), 2.2, 2.2, "sk");
+    b += limb(P, N, 4.2, 5.2, "sh");
+    b += limb(N, E, 3.5, 2.9, "sk") + limb(E, W, 2.9, 2.3, "sk") + dot(W, 2.5, "sk") + limb(N, lerpv(N, E, .45), 4, 3.6, "sh");
+    b += muscles(g, mus);
+    b += headSVG(H);
+  } else {
+    const {P, N, H, Rs, Ls, RE, RW, LE, LW, Rh, Lh, RK, RF, LK, LF} = g;
+    [[Lh, LK, LF], [Rh, RK, RF]].forEach(l => { b += limb(l[0], l[1], 4.6, 3.5, "sk") + limb(l[1], l[2], 3.5, 2.5, "sk") + limb(l[2], [l[2][0] + (l[2] === LF ? -2.5 : 2.5), l[2][1]], 2.5, 2.3, "so"); b += limb(l[0], lerpv(l[0], l[1], .6), 5, 4.5, "st2"); });
+    b += limb(lerpv(N, H, .1), lerpv(N, H, .9), 2.2, 2.2, "sk");
+    b += '<path class="sh" d="M' + f1(Ls[0] - 3) + " " + f1(Ls[1]) + "L" + f1(Rs[0] + 3) + " " + f1(Rs[1]) + "L" + f1(Rh[0] + 2) + " " + f1(Rh[1]) + "L" + f1(Lh[0] - 2) + " " + f1(Lh[1]) + 'Z"/>' + limb(Lh, Rh, 4.2, 4.2, "st2");
+    [[Ls, LE, LW], [Rs, RE, RW]].forEach(l => { b += limb(l[0], l[1], 3.3, 2.8, "sk") + limb(l[1], l[2], 2.8, 2.2, "sk") + dot(l[2], 2.4, "sk") + limb(l[0], lerpv(l[0], l[1], .45), 3.9, 3.5, "sh"); });
+    b += muscles(g, mus);
+    b += '<circle class="sk" cx="' + f1(H[0]) + '" cy="' + f1(H[1]) + '" r="5.6"/><path class="hr" d="M' + f1(H[0] - 5.7) + " " + f1(H[1] + 1) + "A5.8 5.8 0 1 1 " + f1(H[0] + 5.7) + " " + f1(H[1] + 1) + "C" + f1(H[0] + 3) + " " + f1(H[1] - 2) + " " + f1(H[0] - 3) + " " + f1(H[1] - 2) + " " + f1(H[0] - 5.7) + " " + f1(H[1] + 1) + 'Z"/>' + dot([H[0] - 1.8, H[1] + 0.5], 0.55, "ey") + dot([H[0] + 1.8, H[1] + 0.5], 0.55, "ey");
+  }
+  return b;
+}
+function arrowSVG(g0, g1) {
+  const keys = g0.kind === "s" ? ["W", "F", "H", "P", "K"] : ["RW", "RF", "H", "P", "LW"];
+  let best = null, bd = 0;
+  keys.forEach(k => { if (!g0[k] || !g1[k]) return; const d = Math.hypot(g1[k][0] - g0[k][0], g1[k][1] - g0[k][1]); if (d > bd) { bd = d; best = k; } });
+  if (!best || bd < 9) return "";
+  const a = g0[best], b = g1[best], ang = Math.atan2(b[1] - a[1], b[0] - a[0]), hl = 4;
+  const h1 = [b[0] - hl * Math.cos(ang - .5), b[1] - hl * Math.sin(ang - .5)], h2 = [b[0] - hl * Math.cos(ang + .5), b[1] - hl * Math.sin(ang + .5)];
+  return '<g class="arw"><line x1="' + f1(a[0]) + '" y1="' + f1(a[1]) + '" x2="' + f1(b[0]) + '" y2="' + f1(b[1]) + '"/><path d="M' + f1(b[0]) + " " + f1(b[1]) + "L" + f1(h1[0]) + " " + f1(h1[1]) + "L" + f1(h2[0]) + " " + f1(h2[1]) + 'Z"/></g>';
+}
+const ANIM = {};
+function framesOf(id, view) {
+  if (view === "f" && FRONT[id]) return FRONT[id].map(geomFront);
+  const ps = POSE[DRAW[id] || "stand"] || POSE.stand;
+  return ps.map(geomSide);
+}
+function interp(g0, g1, u) {
+  const o = {kind: g0.kind, ft: g0.ft, props: g0.props};
+  Object.keys(g0).forEach(k => { if (Array.isArray(g0[k]) && g1[k]) o[k] = [g0[k][0] + (g1[k][0] - g0[k][0]) * u, g0[k][1] + (g1[k][1] - g0[k][1]) * u]; });
+  return o;
+}
+function frameAt(gs, ph) {
+  const n = gs.length; if (n === 1) return gs[0];
+  const seg = Math.floor(ph) % n, fr = ph - Math.floor(ph), h = Math.max(0, Math.min(1, (fr - .14) / .72)), u = .5 - .5 * Math.cos(Math.PI * h);
+  return interp(gs[seg], gs[(seg + 1) % n], u);
+}
+function figureInner(gs, mus, ph, arrow) { const g = frameAt(gs, ph); return g.props + figSVG(g, mus) + (arrow || ""); }
+function exaMarkup(id, view) {
+  const gs = framesOf(id, view), mus = musOf(id), key = id + "|" + view;
+  ANIM[key] = {gs, mus, arrow: gs.length > 1 ? arrowSVG(gs[0], gs[1]) : ""};
+  if (RM && gs.length > 1) {
+    return '<div class="exstat">' + gs.map((g, i) => '<figure><svg viewBox="0 0 120 110" class="exa-s" role="img" aria-label="Dibujo del ejercicio">' + figureInner([g], mus, 0, i === 0 ? ANIM[key].arrow : "") + "</svg><figcaption>" + (i === 0 ? "Inicio" : "Final") + "</figcaption></figure>").join("") + "</div>";
+  }
+  return '<div class="exa" data-k="' + key + '" data-act="exa" data-enter="exa" role="button" tabindex="0" aria-label="Dibujo animado del ejercicio. Toca para pausar o seguir"><svg viewBox="0 0 120 110" class="exa-s" role="img" aria-label="Dibujo del ejercicio"><g class="fig">' + figureInner(gs, mus, 0, ANIM[key].arrow) + "</g></svg>" + (gs.length > 1 ? '<span class="exa-h">Toca para pausar</span>' : "") + "</div>";
+}
+let EXVIEW = {};
+drawExHTML = function (id) {
+  const view = FRONT[id] && EXVIEW[id] === "f" ? "f" : "s", mus = musOf(id);
+  const tog = FRONT[id] ? '<div class="seg exvw" role="group" aria-label="Vista"><button type="button" data-act="exview" data-id="' + id + '" data-v="s" aria-pressed="' + (view === "s") + '">De lado</button><button type="button" data-act="exview" data-id="' + id + '" data-v="f" aria-pressed="' + (view === "f") + '">De frente</button></div>' : "";
+  startAnim();
+  return '<div class="exwrap" data-id="' + esc(id) + '">' + exaMarkup(id, view) + tog +
+    (mus.length ? '<p class="exmus small"><span class="mdot" aria-hidden="true"></span> Trabaja: ' + mus.map(k => "<b>" + MUSL[k] + "</b>").join(" · ") + "</p>" : "") + "</div>" +
+    (DRAWNOTE[id] ? '<p class="small muted">' + esc(DRAWNOTE[id]) + "</p>" : "");
+};
+ACT.exview = b => {
+  const id = b.dataset.id; EXVIEW[id] = b.dataset.v;
+  const w = b.closest(".exwrap"); if (!w) return;
+  const old = w.querySelector(".exa, .exstat"); const t = document.createElement("div"); t.innerHTML = exaMarkup(id, b.dataset.v);
+  if (old) old.replaceWith(t.firstChild);
+  w.querySelectorAll(".exvw button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === b.dataset.v)));
+};
+ACT.exa = b => { b.classList.toggle("paused"); const h = b.querySelector(".exa-h"); if (h) h.textContent = b.classList.contains("paused") ? "Toca para seguir" : "Toca para pausar"; };
+let ANIM_T = null, ANIM_IDLE = 0;
+function startAnim() {
+  if (ANIM_T || RM) return;
+  ANIM_T = setInterval(() => {
+    const els = document.querySelectorAll(".exa:not(.paused)");
+    if (!document.querySelector(".exa")) { if (++ANIM_IDLE > 50) { clearInterval(ANIM_T); ANIM_T = null; ANIM_IDLE = 0; } return; }
+    ANIM_IDLE = 0;
+    if (document.hidden) return;
+    els.forEach(el => { const a = ANIM[el.dataset.k]; if (!a || a.gs.length < 2) return; const g = el.querySelector("g.fig"); if (g) g.innerHTML = figureInner(a.gs, a.mus, (Date.now() / (a.gs.length > 2 ? 900 : 1500)) % a.gs.length, a.arrow); });
+  }, 50);
+}
+document.head.insertAdjacentHTML("beforeend", '<style>.exa{position:relative;background:var(--surface2);border-radius:12px;cursor:pointer;border:1px solid var(--line)}.exa-s{width:100%;max-height:230px;display:block}.exa-h{position:absolute;right:8px;bottom:5px;font-size:10px;color:var(--muted)}' +
+  '.exa-s .sk,.exa-s circle.sk{fill:#e3ad88}.exa-s .skd{fill:#c18864}.exa-s .sh{fill:var(--accent)}.exa-s .shd{fill:var(--accent);filter:brightness(.72)}.exa-s .st2{fill:#2b3548}.exa-s .so{fill:#f4f6fa}.exa-s .sod{fill:#aeb6c4}.exa-s .hr{fill:#3a2a22}.exa-s .ey{fill:#2a1d18}' +
+  '.exa-s path,.exa-s circle,.exa-s rect{stroke:rgba(20,25,35,.28);stroke-width:.4}.exa-s .mu{fill:#ff3b30;opacity:.62;stroke:none}.exa-s line.gr{stroke:var(--line);stroke-width:2}.exa-s line.pr{stroke:var(--muted);stroke-width:2.4}.exa-s rect.bx{fill:var(--surface);stroke:var(--muted)}' +
+  '.exa-s .arw line{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 2}.exa-s .arw path{fill:var(--accent);stroke:none}.exstat{display:flex;gap:6px}.exstat figure{margin:0;flex:1;text-align:center}.exstat figcaption{font-size:11px;color:var(--muted)}' +
+  '.exwrap{display:flex;flex-direction:column;gap:6px}.exvw{justify-content:center}.exvw button{min-height:34px;padding:4px 12px;font-size:13px}.exvw button[aria-pressed="true"]{background:var(--accent);color:var(--bg);border-color:var(--accent)}.exmus{margin:0}.mdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff3b30;opacity:.7;vertical-align:middle}</style>');
 // ---------- Perfil ----------
 const ACT_LEVELS = [[1.2,"Sedentaria (poco movimiento)"],[1.375,"Ligera (1-3 días de ejercicio)"],[1.55,"Moderada (3-5 días)"],[1.725,"Alta (6-7 días o trabajo físico)"]];
 const segHTML = (group, opts, cur) => '<div class="seg" role="group">' + opts.map(([v, l]) =>

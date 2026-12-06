@@ -29,3 +29,5 @@ ETAPA 3 (v15): Boxeo (3 rutinas) y Muay Thai/kickboxing (2 rutinas), en sombra y
 v16: dibujos afinados (montana, saludo al sol, savasana, natacion).
 
 v17: pestana nueva "Libre" para dejar habitos (tabaco, vapeo, alcohol, videojuegos, celular, azucar, cafe, otro): dias libres, ahorro, boton Tengo ganas, hitos, recaidas sin culpa.
+
+v18: dibujos nuevos con volumen, movimiento suave, vista de lado y de frente (12 ejercicios), musculo resaltado y flechas de direccion.
